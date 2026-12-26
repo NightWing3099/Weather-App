@@ -1,4 +1,4 @@
-// Headless integration smoke test: runs the real frontend (scripts/app.js) in jsdom
+// Headless integration smoke test: runs the real frontend (public/scripts/app.js)
 // against the real HTTP layer with a stubbed Open-Meteo upstream.
 // Usage: npm run test:smoke
 import { once } from 'node:events';
@@ -42,7 +42,7 @@ server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
 const dom = new JSDOM(html, { url: `${base}/`, pretendToBeVisual: true });
 const { window } = dom;
 window.Element.prototype.scrollIntoView = () => {};
@@ -58,7 +58,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const $ = (id) => document.getElementById(id);
 const visible = (id) => !$(id).hidden;
 
-await import('../scripts/app.js');
+await import('../public/scripts/app.js');
 await sleep(200);
 
 assert.equal(visible('dashboard'), true, 'dashboard visible after initial load');

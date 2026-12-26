@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   DEFAULT_UNITS, validateUnits, isLocation, temperature, windSpeed,
   precipitation, weatherCondition, dateLabel, hourLabel, hoursForDay, groupHoursByDay,
-} from '../scripts/weather.js';
+} from '../public/scripts/weather.js';
 
 test('validateUnits keeps valid selections and falls back per field', () => {
   assert.deepEqual(validateUnits({ temperature: 'fahrenheit', wind: 'mph', precipitation: 'inch' }),

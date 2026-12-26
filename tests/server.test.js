@@ -183,7 +183,7 @@ test('compresses assets and large payloads, and supports ETag revalidation', asy
   const service = createWeatherService({ fetchImpl: async () => ({ ok: true, json: async () => forecastPayload() }) });
   const { server, base } = await start({ service });
   const port = server.address().port;
-  const cssFile = await readFile(new URL('../styles.css', import.meta.url));
+  const cssFile = await readFile(new URL('../public/styles.css', import.meta.url));
 
   const identity = await rawRequest(port, '/styles.css');
   assert.equal(identity.status, 200);

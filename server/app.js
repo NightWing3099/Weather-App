@@ -6,7 +6,9 @@ import { promisify } from 'node:util';
 import { brotliCompress, constants as zlibConstants, gzip } from 'node:zlib';
 import { ApiError, createWeatherService } from './weather-service.js';
 
-const ROOT = fileURLToPath(new URL('../', import.meta.url));
+// Static assets live in public/, the same directory Vercel serves from its CDN,
+// so only this folder is ever exposed — never server code, tests or config.
+const PUBLIC_ROOT = fileURLToPath(new URL('../public/', import.meta.url));
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',
@@ -55,9 +57,9 @@ async function loadStatic(publicPath) {
     const info = await stat(cached.path);
     if (info.isFile() && info.mtimeMs === cached.mtimeMs && info.size === cached.size) return cached;
   }
-  const path = await realpath(resolve(ROOT, `.${publicPath}`));
-  if (!path.startsWith(ROOT.endsWith(sep) ? ROOT : ROOT + sep)) throw new ApiError(404, 'Not found.');
-  if (publicPath.startsWith('/assets/') && !path.startsWith(resolve(ROOT, 'assets') + sep)) {
+  const path = await realpath(resolve(PUBLIC_ROOT, `.${publicPath}`));
+  if (!path.startsWith(PUBLIC_ROOT.endsWith(sep) ? PUBLIC_ROOT : PUBLIC_ROOT + sep)) throw new ApiError(404, 'Not found.');
+  if (publicPath.startsWith('/assets/') && !path.startsWith(resolve(PUBLIC_ROOT, 'assets') + sep)) {
     throw new ApiError(404, 'Not found.');
   }
   const info = await stat(path);
@@ -86,7 +88,9 @@ async function staticVariant(entry, encoding) {
   return variant;
 }
 
-export function createApp({ service = createWeatherService(), rateLimit = 120, now = Date.now } = {}) {
+// The HTTP request listener is exported separately so the same routing, caching,
+// compression and rate limiting also back the Vercel Functions in api/.
+export function createRequestHandler({ service = createWeatherService(), rateLimit = 120, now = Date.now } = {}) {
   const clients = new Map();
 
   async function json(response, status, data, method, request) {
@@ -135,7 +139,7 @@ export function createApp({ service = createWeatherService(), rateLimit = 120, n
     response.end(request.method === 'HEAD' ? undefined : selected.body);
   }
 
-  return createServer(async (request, response) => {
+  return async function handleRequest(request, response) {
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Content-Security-Policy', CSP);
     response.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -195,5 +199,9 @@ export function createApp({ service = createWeatherService(), rateLimit = 120, n
       if (!response.headersSent) await json(response, status, { error: message }, request.method, request);
       else response.end();
     }
-  });
+  };
+}
+
+export function createApp(options) {
+  return createServer(createRequestHandler(options));
 }

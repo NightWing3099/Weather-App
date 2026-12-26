@@ -1,7 +1,7 @@
 import {
   OpenMeteoError, buildForecastUrl, buildSearchUrl,
   normalizeForecast as normalizeForecastData, normalizePlaces,
-} from '../scripts/open-meteo.js';
+} from '../public/scripts/open-meteo.js';
 
 export class ApiError extends Error {
   constructor(status, message) {

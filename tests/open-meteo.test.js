@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   OpenMeteoError, buildForecastUrl, buildSearchUrl, normalizeForecast, normalizePlaces,
   fetchForecast, fetchSearch,
-} from '../scripts/open-meteo.js';
+} from '../public/scripts/open-meteo.js';
 import { createWeatherService, normalizeForecast as normalizeServerForecast } from '../server/weather-service.js';
 
 function forecastPayload() {

@@ -11,10 +11,10 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test",
-    "check": "node --check server.js && node --check server/app.js && node --check server/weather-service.js && node --check scripts/app.js && node --check scripts/weather.js && node --check scripts/open-meteo.js && node --check scripts/file-guard.js && node --check scripts/smoke.mjs && node --check scripts/browser-check.mjs && node --check tests/server.test.js && node --check tests/weather.test.js && node --check tests/open-meteo.test.js",
+    "check": "node --check server.js && node --check server/app.js && node --check server/weather-service.js && node --check server/vercel.js && node --check api/health.js && node --check api/locations.js && node --check api/weather.js && node --check public/scripts/app.js && node --check public/scripts/weather.js && node --check public/scripts/open-meteo.js && node --check public/scripts/file-guard.js && node --check tests/smoke.mjs && node --check tests/browser-check.mjs && node --check tests/server.test.js && node --check tests/weather.test.js && node --check tests/open-meteo.test.js && node --check tests/vercel.test.js",
     "test:coverage": "node --test --experimental-test-coverage",
-    "test:smoke": "node scripts/smoke.mjs",
-    "test:browser": "node scripts/browser-check.mjs"
+    "test:smoke": "node tests/smoke.mjs",
+    "test:browser": "node tests/browser-check.mjs"
   },
   "devDependencies": {
     "jsdom": "^31.3.0",
