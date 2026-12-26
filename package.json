@@ -1,0 +1,23 @@
+{
+  "name": "weather-now",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A responsive weather dashboard with a dependency-free Node.js API.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "check": "node --check server.js && node --check server/app.js && node --check server/weather-service.js && node --check scripts/app.js && node --check scripts/weather.js && node --check scripts/open-meteo.js && node --check scripts/file-guard.js && node --check scripts/smoke.mjs && node --check scripts/browser-check.mjs && node --check tests/server.test.js && node --check tests/weather.test.js && node --check tests/open-meteo.test.js",
+    "test:coverage": "node --test --experimental-test-coverage",
+    "test:smoke": "node scripts/smoke.mjs",
+    "test:browser": "node scripts/browser-check.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "playwright": "^1.66.1"
+  }
+}

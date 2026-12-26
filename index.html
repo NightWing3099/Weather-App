@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Your local weather, at a glance. Search places worldwide for current conditions, a seven-day outlook, and hourly forecasts.">
+  <meta name="theme-color" content="#03012d">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Weather Now — Your daily forecast</title>
+  <script src="./scripts/file-guard.js" defer></script>
+  <script type="module" src="./scripts/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to weather</a>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Weather Now home"><img src="./assets/images/logo.svg" width="197" height="40" alt="Weather Now"></a>
+      <details class="units" id="units-menu">
+        <summary class="button button-muted"><img src="./assets/images/icon-units.svg" width="18" height="18" alt="">Units<img class="chevron" src="./assets/images/icon-dropdown.svg" width="12" height="12" alt=""></summary>
+        <div class="units-panel">
+          <button class="system-toggle" id="system-toggle" type="button">Switch to Imperial</button>
+          <fieldset><legend>Temperature</legend>
+            <label class="unit-option"><input type="radio" name="temperature" value="celsius" checked><span>Celsius (°C)</span></label>
+            <label class="unit-option"><input type="radio" name="temperature" value="fahrenheit"><span>Fahrenheit (°F)</span></label>
+          </fieldset>
+          <fieldset><legend>Wind speed</legend>
+            <label class="unit-option"><input type="radio" name="wind" value="kmh" checked><span>km/h</span></label>
+            <label class="unit-option"><input type="radio" name="wind" value="mph"><span>mph</span></label>
+          </fieldset>
+          <fieldset><legend>Precipitation</legend>
+            <label class="unit-option"><input type="radio" name="precipitation" value="mm" checked><span>Millimeters (mm)</span></label>
+            <label class="unit-option"><input type="radio" name="precipitation" value="inch"><span>Inches (in)</span></label>
+          </fieldset>
+        </div>
+      </details>
+    </header>
+    <main id="main">
+      <section class="intro" id="intro" aria-labelledby="page-title"><h1 id="page-title">How’s the sky looking today?</h1></section>
+      <section class="search-section" id="search-section" aria-label="Find a location">
+        <form id="search-form" class="search-form" role="search" novalidate>
+          <div class="search-field">
+            <div class="search-input-wrap">
+              <img src="./assets/images/icon-search.svg" width="24" height="24" alt="">
+              <label class="sr-only" for="location-search">Search for a place</label>
+              <input id="location-search" type="search" placeholder="Search for a place..." autocomplete="off" spellcheck="false" maxlength="100" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" aria-describedby="search-help">
+            </div>
+            <p class="sr-only" id="search-help">Enter at least two characters. Use the up and down arrows to explore results, then Enter to select.</p>
+            <div class="search-dropdown" id="search-dropdown" hidden>
+              <p class="search-feedback" id="search-feedback" hidden></p>
+              <ul class="search-results" id="search-results" role="listbox" aria-label="Matching places"></ul>
+            </div>
+          </div>
+          <button class="button button-primary search-submit" type="submit">Search</button>
+        </form>
+      </section>
+      <p id="announcements" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+      <noscript><p class="noscript-message">Please enable JavaScript to search locations and view live weather forecasts.</p></noscript>
+      <section id="loading-state" class="weather-layout loading-state" aria-label="Loading weather" aria-busy="true" hidden>
+        <div class="weather-main" aria-hidden="true">
+          <div class="current-card loading-card"><span class="loading-dots"><i></i><i></i><i></i></span><span>Loading...</span></div>
+          <div class="metrics skeleton-metrics"><div class="metric"><span>Feels like</span><strong>—</strong></div><div class="metric"><span>Humidity</span><strong>—</strong></div><div class="metric"><span>Wind</span><strong>—</strong></div><div class="metric"><span>Precipitation</span><strong>—</strong></div></div>
+          <h2 class="section-heading">Daily forecast</h2>
+          <div class="daily-grid skeleton-daily"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        </div>
+        <div class="hourly-panel" aria-hidden="true"><h2>Hourly forecast</h2><div class="skeleton-hours"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+      </section>
+      <section id="error-state" class="error-state" aria-labelledby="error-title" hidden>
+        <img class="error-icon" src="./assets/images/icon-error.svg" width="48" height="48" alt="">
+        <h1 id="error-title">Something went wrong</h1>
+        <p id="error-message">We couldn’t connect to the weather service. Please try again in a few moments.</p>
+        <div class="error-actions">
+          <button class="button button-muted" type="button" id="retry-button"><img src="./assets/images/icon-retry.svg" width="18" height="18" alt="">Retry</button>
+          <button class="button button-muted" type="button" id="change-location">Search another place</button>
+        </div>
+      </section>
+      <div id="dashboard" class="weather-layout" hidden>
+        <div class="weather-main">
+          <section class="current-card" aria-labelledby="location-name">
+            <div class="current-location"><h2 id="location-name"></h2><p id="current-date"></p></div>
+            <div class="current-weather"><img id="current-icon" class="current-icon" width="120" height="120" alt=""><p id="current-temperature" class="current-temperature"></p></div>
+          </section>
+          <dl class="metrics">
+            <div class="metric"><dt>Feels like</dt><dd id="feels-like"></dd></div>
+            <div class="metric"><dt>Humidity</dt><dd id="humidity"></dd></div>
+            <div class="metric"><dt>Wind</dt><dd id="wind"></dd></div>
+            <div class="metric"><dt>Precipitation</dt><dd id="precipitation"></dd></div>
+          </dl>
+          <section class="daily-section" aria-labelledby="daily-heading"><h2 id="daily-heading" class="section-heading">Daily forecast</h2><div id="daily-forecast" class="daily-grid"></div></section>
+        </div>
+        <section class="hourly-panel" aria-labelledby="hourly-heading">
+          <div class="hourly-header"><h2 id="hourly-heading">Hourly forecast</h2><label class="sr-only" for="day-select">Day for hourly forecast</label><select id="day-select"></select></div>
+          <ol id="hourly-forecast" class="hourly-list" tabindex="0" aria-label="Hourly weather, scroll for more hours"></ol>
+        </section>
+      </div>
+      <p class="weather-note" id="weather-note" hidden></p>
+    </main>
+    <footer class="site-footer">
+      <p>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Locations by <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a></p>
+      <p>Design by <a href="https://www.frontendmentor.io/" target="_blank" rel="noopener noreferrer">KidFlash2099</a></p>
+    </footer>
+  </div>
+</body>
+</html>
