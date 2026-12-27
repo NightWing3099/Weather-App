@@ -173,6 +173,7 @@ function renderHourly() {
     fragment.append(row);
   }
   list.replaceChildren(fragment);
+  list.scrollTop = 0;
   const currentHour = state.forecast.current.time.slice(0, 13);
   const index = hours.findIndex((hour) => hour.time.slice(0, 13) === currentHour);
   // Show the current hour first while keeping earlier hours reachable by scrolling up.
@@ -257,6 +258,7 @@ async function loadWeather(location) {
     $('search-section').hidden = true;
     $('error-message').textContent = errorText(error);
     $('error-state').hidden = false;
+    $('error-title').focus();
     announce(`Weather unavailable. ${errorText(error)}`);
   }
 }
@@ -346,11 +348,12 @@ function chooseResult(index) {
 
 $('search-form').addEventListener('submit', (event) => {
   event.preventDefault();
-  if (!$('search-dropdown').hidden && state.activeResult >= 0) chooseResult(state.activeResult);
-  else {
-    $('location-search').focus();
-    searchPlaces();
+  if (!$('search-dropdown').hidden && state.results.length) {
+    chooseResult(Math.max(state.activeResult, 0));
+    return;
   }
+  $('location-search').focus();
+  searchPlaces();
 });
 $('location-search').addEventListener('input', () => {
   closeSearch();
@@ -404,7 +407,10 @@ document.addEventListener('keydown', (event) => {
     $('units-menu').querySelector('summary').focus();
   }
 });
-$('retry-button').addEventListener('click', () => loadWeather(pendingLocation));
+$('retry-button').addEventListener('click', () => {
+  $('main').focus();
+  loadWeather(pendingLocation);
+});
 $('change-location').addEventListener('click', () => {
   $('error-state').hidden = true;
   $('intro').hidden = false;

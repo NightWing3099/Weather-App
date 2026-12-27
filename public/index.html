@@ -35,7 +35,7 @@
         </div>
       </details>
     </header>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <section class="intro" id="intro" aria-labelledby="page-title"><h1 id="page-title">How’s the sky looking today?</h1></section>
       <section class="search-section" id="search-section" aria-label="Find a location">
         <form id="search-form" class="search-form" role="search" novalidate>
@@ -67,7 +67,7 @@
       </section>
       <section id="error-state" class="error-state" aria-labelledby="error-title" hidden>
         <img class="error-icon" src="./assets/images/icon-error.svg" width="48" height="48" alt="">
-        <h1 id="error-title">Something went wrong</h1>
+        <h1 id="error-title" tabindex="-1">Something went wrong</h1>
         <p id="error-message">We couldn’t connect to the weather service. Please try again in a few moments.</p>
         <div class="error-actions">
           <button class="button button-muted" type="button" id="retry-button"><img src="./assets/images/icon-retry.svg" width="18" height="18" alt="">Retry</button>

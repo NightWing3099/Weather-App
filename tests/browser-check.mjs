@@ -83,6 +83,34 @@ assert.equal(await page.textContent('#hourly-forecast .hourly-time >> nth=0'), '
 assert.equal(await page.getAttribute('#daily-forecast .daily-card >> nth=1', 'aria-pressed'), 'true');
 console.log('PASS day selector updates hourly list in real browser');
 
+// The Search button / Enter submits the best open result instead of reloading the list.
+await page.fill('#location-search', 'lyon');
+await page.waitForSelector('#search-results li', { timeout: 8000 });
+await page.click('#search-form .search-submit');
+await page.waitForFunction(() => document.getElementById('location-name').textContent === 'Lyon, France', null, { timeout: 8000 });
+assert.equal(await page.isHidden('#search-dropdown'), true, 'dropdown closes after submitting the first result');
+console.log('PASS Search button loads the first result when none is highlighted');
+
+// Returning to today (including re-clicking the already selected card) lands on the current hour.
+const visibleHour = () => page.evaluate(() => {
+  const list = document.getElementById('hourly-forecast');
+  const top = list.getBoundingClientRect().top;
+  const first = [...list.children].find((item) => item.getBoundingClientRect().bottom > top + 2);
+  return first?.dataset.time;
+});
+const scrollHoursToBottom = () => page.evaluate(() => {
+  const list = document.getElementById('hourly-forecast');
+  list.scrollTop = list.scrollHeight;
+});
+await scrollHoursToBottom();
+await page.selectOption('#day-select', { index: 1 });
+await page.click('#daily-forecast .daily-card >> nth=0');
+assert.equal(await visibleHour(), '2026-12-25T14:00', 'returning from another day scrolls to the current hour');
+await scrollHoursToBottom();
+await page.click('#daily-forecast .daily-card >> nth=0');
+assert.equal(await visibleHour(), '2026-12-25T14:00', 're-clicking today keeps the current hour in view');
+console.log('PASS hourly list keeps the current hour after scrolling and re-selecting today');
+
 await page.setViewportSize({ width: 375, height: 800 });
 await page.waitForTimeout(250);
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -121,6 +149,24 @@ await fallbackPage.click('#search-results li >> nth=0');
 await fallbackPage.waitForFunction(() => document.getElementById('location-name').textContent === 'Paris, France', null, { timeout: 8000 });
 console.log('PASS direct Open-Meteo fallback still searches and loads the new city');
 await fallbackPage.close();
+
+// Failed loads move keyboard focus to the error heading, and retry gives focus a stable home.
+const errorPage = await browser.newPage({ viewport: { width: 1440, height: 1080 } });
+errorPage.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
+let forecastDown = true;
+await errorPage.route('**/api/weather*', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'The weather provider is temporarily unavailable. Please try again.' }) }));
+await errorPage.route('https://api.open-meteo.com/**', (route) => forecastDown
+  ? route.fulfill({ status: 503, contentType: 'application/json', body: '{}' })
+  : route.fulfill({ json: forecastPayload() }));
+await errorPage.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
+await errorPage.waitForSelector('#error-state:not([hidden])', { timeout: 8000 });
+assert.equal(await errorPage.evaluate(() => document.activeElement?.id), 'error-title', 'error screen moves focus to its heading');
+forecastDown = false;
+await errorPage.click('#retry-button');
+await errorPage.waitForSelector('#dashboard:not([hidden])', { timeout: 8000 });
+assert.equal(await errorPage.evaluate(() => document.activeElement?.id), 'main', 'retry parks focus on main while loading');
+console.log('PASS error state and retry manage keyboard focus');
+await errorPage.close();
 
 await browser.close();
 server.close();
